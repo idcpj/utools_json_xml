@@ -1,0 +1,27 @@
+{
+  "pluginName": "JSON/XML 格式化",
+  "description": "自动识别 JSON / XML，美化、压缩、校验。",
+  "version": "0.2.0",
+  "main": "index.html",
+  "preload": "preload.js",
+  "logo": "logo.png",
+  "author": "idcpj",
+  "platform": ["win32", "darwin", "linux"],
+  "features": [
+    {
+      "code": "format",
+      "explain": "JSON/XML 格式化",
+      "cmds": [
+        "json",
+        "xml",
+        "格式化",
+        "format",
+        {
+          "type": "over",
+          "label": "格式化选中内容",
+          "placeholder": "粘贴或输入 JSON / XML"
+        }
+      ]
+    }
+  ]
+}

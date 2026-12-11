@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens — "paper & ink"                                       */
+/* 60% paper · 30% surface · 10% moss accent                            */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #f4f3ef;
+  --color-surface: #ffffff;
+  --color-sunken: #ebeae3;
+  --color-ink: #1d1c18;
+  --color-ink-2: #56554c;
+  --color-ink-3: #8f8e83;
+  --color-line: #e2e0d8;
+  --color-accent: #35654d;
+  --color-accent-deep: #2a513e;
+  --color-accent-soft: #e8eee9;
+  --color-danger: #a23b2e;
+  --color-danger-soft: #f8ede8;
+  --color-danger-line: #e2c8be;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas,
+    "Liberation Mono", monospace;
+}
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(53, 101, 77, 0.18);
+}
+
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid rgba(53, 101, 77, 0.55);
+  outline-offset: 1px;
+}
+
+/* Warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c9c7bd;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a79b;
+}
+
+/* ------------------------------------------------------------------ */
+/* Syntax highlighting — classic light IDE palette                     */
+/* ------------------------------------------------------------------ */
+.tok-key { color: #a31515; }
+.tok-string { color: #0451a5; }
+.tok-number { color: #098658; }
+.tok-boolean { color: #0000ff; }
+.tok-null { color: #0000ff; }
+.tok-punct { color: #3b3b3b; }
+.tok-tag { color: #800000; }
+.tok-attr { color: #e50000; }
+.tok-attr-value { color: #0451a5; }
+.tok-text { color: #1d1c18; }
+.tok-comment { color: #008000; font-style: italic; }
+
+/* ------------------------------------------------------------------ */
+/* In-pane search marks — soft highlighter, not neon yellow             */
+/* ------------------------------------------------------------------ */
+mark {
+  background: #efe0ae;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.mark-active {
+  background: #d9b95c;
+}
+
+/* Keyboard hint chip */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--color-line);
+  border-bottom-width: 2px;
+  background: var(--color-sunken);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--color-ink-2);
+}
