@@ -10,35 +10,33 @@
   "features": [
     {
       "code": "format",
-      "explain": "JSON/XML 格式化",
+      "explain": "JSON / XML 美化与查看",
+      "cmds": ["json", "xml", "格式化", "美化", "format"]
+    },
+    {
+      "code": "minify",
+      "explain": "压缩 JSON / XML 为单行",
+      "cmds": ["压缩", "json压缩", "xml压缩", "minify"]
+    },
+    {
+      "code": "validate",
+      "explain": "校验 JSON / XML 语法错误",
+      "cmds": ["校验", "json校验", "xml校验"]
+    },
+    {
+      "code": "convert",
+      "explain": "JSON 与 XML 互相转换",
+      "cmds": ["json转xml", "xml转json", "互转", "转换"]
+    },
+    {
+      "code": "unescape",
+      "explain": "JSON 字符串去转义 / 反转义",
+      "cmds": ["去转义", "反转义", "转义"]
+    },
+    {
+      "code": "auto",
+      "explain": "粘贴或选中内容自动识别并美化",
       "cmds": [
-        "json",
-        "xml",
-        "格式化",
-        "format",
-        "json格式化",
-        "xml格式化",
-        "美化",
-        "json美化",
-        "xml美化",
-        "压缩",
-        "json压缩",
-        "xml压缩",
-        "json校验",
-        "xml校验",
-        "json.stringify",
-        "pretty print",
-        "json转换",
-        "xml转换",
-        "json转xml",
-        "xml转json",
-        "json xml 互转",
-        "json转义",
-        "去转义",
-        "json反转义",
-        "反转义",
-        "json viewer",
-        "json查看器",
         {
           "type": "over",
           "label": "格式化选中内容",
@@ -48,6 +46,16 @@
           "type": "regex",
           "label": "识别为 JSON / XML 内容，直接美化",
           "match": "^\\s*(?:\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]|<[\\s\\S]*>)\\s*$"
+        },
+        {
+          "type": "regex",
+          "label": "识别为带引号的转义 JSON 字符串",
+          "match": "^(?=[\\s\\S]{20,})(['\"`][\\s\\S+]+['\"`])$"
+        },
+        {
+          "type": "regex",
+          "label": "识别为 XML / HTML 片段",
+          "match": "^(?=[\\s\\S]{20,})\\s*<"
         }
       ]
     }
