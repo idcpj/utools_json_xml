@@ -1,4 +1,4 @@
-import { Wand2, Minimize2, ClipboardCopy, Download, AlertCircle, Check } from "lucide-react"
+import { Wand2, Minimize2, ArrowLeftRight, ClipboardCopy, Download, AlertCircle, Check } from "lucide-react"
 import { useState } from "react"
 import { useTabsStore } from "@/store/tabs"
 import { formatBytes } from "@/lib/formatters"
@@ -41,12 +41,16 @@ function ActionButton({
 }
 
 export function BottomBar() {
-  const { tabs, activeTabId, forceFormat, minifyActive } = useTabsStore()
+  const { tabs, activeTabId, forceFormat, minifyActive, convertActive } = useTabsStore()
   const [copied, setCopied] = useState(false)
   const activeTab = tabs.find((t) => t.id === activeTabId)
 
   const hasInput = !!activeTab?.input.trim()
   const hasOutput = !!activeTab?.output
+  // 互转方向：JSON → XML 或 XML → JSON；无法识别时禁用
+  const convertLabel =
+    activeTab?.lang === "json" ? "转 XML" : activeTab?.lang === "xml" ? "转 JSON" : "转"
+  const canConvert = hasInput && activeTab?.lang !== "unknown"
 
   // --- 出错时：整条底部为错误条，隐藏所有操作按钮 ---
   if (activeTab?.error) {
@@ -133,8 +137,18 @@ export function BottomBar() {
 
       {/* 右侧：操作按钮 */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <ActionButton icon={Wand2} label="美化" onClick={forceFormat} disabled={!hasInput} />
-        <ActionButton icon={Minimize2} label="压缩" onClick={minifyActive} disabled={!hasInput} />
+        {/* 美化 / 压缩合为一个切换按钮：默认已是美化态，显示「压缩」；压缩后显示「美化」 */}
+        {activeTab?.mode === "min" ? (
+          <ActionButton icon={Wand2} label="美化" onClick={forceFormat} disabled={!hasInput} />
+        ) : (
+          <ActionButton icon={Minimize2} label="压缩" onClick={minifyActive} disabled={!hasInput} />
+        )}
+        <ActionButton
+          icon={ArrowLeftRight}
+          label={convertLabel}
+          onClick={convertActive}
+          disabled={!canConvert}
+        />
 
         <span className="w-px h-4 bg-line mx-1" aria-hidden />
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 应用服务配置（含单行与多行注释） -->
+<service name="gateway" version="1.2.0">
+  <!-- 数据库连接池 -->
+  <database host="127.0.0.1" port="5432">
+    <name>app_prod</name>
+    <!-- 最大连接数 -->
+    <maxPool>20</maxPool>
+  </database>
+  <!--
+    多行块级注释：
+    支持启用状态与路由规则
+  -->
+  <routes>
+    <route path="/api/v1" enabled="true"/>
+  </routes>
+</service>

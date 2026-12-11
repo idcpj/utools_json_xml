@@ -1,6 +1,6 @@
 {
   "pluginName": "JSON/XML 格式化",
-  "description": "自动识别 JSON / XML，美化、压缩、校验。",
+  "description": "粘贴即美化：自动识别 JSON / XML，支持去转义、错误精确定位、压缩一键切换、JSON↔XML 互转。",
   "version": "0.2.0",
   "main": "index.html",
   "preload": "preload.js",
@@ -16,10 +16,38 @@
         "xml",
         "格式化",
         "format",
+        "json格式化",
+        "xml格式化",
+        "美化",
+        "json美化",
+        "xml美化",
+        "压缩",
+        "json压缩",
+        "xml压缩",
+        "json校验",
+        "xml校验",
+        "json.stringify",
+        "pretty print",
+        "json转换",
+        "xml转换",
+        "json转xml",
+        "xml转json",
+        "json xml 互转",
+        "json转义",
+        "去转义",
+        "json反转义",
+        "反转义",
+        "json viewer",
+        "json查看器",
         {
           "type": "over",
           "label": "格式化选中内容",
           "placeholder": "粘贴或输入 JSON / XML"
+        },
+        {
+          "type": "regex",
+          "label": "识别为 JSON / XML 内容，直接美化",
+          "match": "^\\s*(?:\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\]|<[\\s\\S]*>)\\s*$"
         }
       ]
     }

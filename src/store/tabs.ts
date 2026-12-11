@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { detect, format, minify, deriveTitle, type Lang } from "@/lib/formatters"
+import { detect, format, minify, convert, deriveTitle, unescapeInput, type Lang } from "@/lib/formatters"
 import type { EnterPayload } from "@/types/global"
 
 /** 固定使用 4 空格缩进 */
@@ -12,8 +12,12 @@ export interface Tab {
   output: string
   lang: Lang
   error: string | null
+  errorLine?: number | null
+  errorCol?: number | null
   nodes: number
   depth: number
+  /** output 当前是美化态还是压缩态；进入时默认美化 */
+  mode: "pretty" | "min"
   createdAt: number
   updatedAt: number
 }
@@ -30,21 +34,26 @@ interface TabsState extends PersistedState {
   updateActive: (partial: Partial<Tab>) => void
   forceFormat: () => void
   minifyActive: () => void
+  convertActive: () => void
 }
 
 function createTab(input: string): Tab {
-  const lang = detect(input)
-  const result = format(input, lang, INDENT)
+  const normalized = unescapeInput(input)
+  const lang = detect(normalized)
+  const result = format(normalized, lang, INDENT)
   const now = Date.now()
   return {
     id: crypto.randomUUID(),
-    title: deriveTitle(input),
-    input,
+    title: deriveTitle(normalized),
+    input: normalized,
     output: result.output,
     lang,
     error: result.error,
+    errorLine: result.errorLine ?? null,
+    errorCol: result.errorCol ?? null,
     nodes: result.nodes,
     depth: result.depth,
+    mode: "pretty",
     createdAt: now,
     updatedAt: now,
   }
@@ -95,7 +104,8 @@ export const useTabsStore = create<TabsState>((set, get) => ({
   activeTabId: persisted?.activeTabId ?? null,
 
   newTab: (payload) => {
-    const text = payload?.payload?.trim() ?? ""
+    const raw = payload?.payload?.trim() ?? ""
+    const text = raw ? unescapeInput(raw) : ""
     const { tabs, activeTabId } = get()
 
     // Dedupe: existing tab with identical input
@@ -120,8 +130,11 @@ export const useTabsStore = create<TabsState>((set, get) => ({
                 output: formatted.output,
                 lang: formatted.lang,
                 error: formatted.error,
+                errorLine: formatted.errorLine ?? null,
+                errorCol: formatted.errorCol ?? null,
                 nodes: formatted.nodes,
                 depth: formatted.depth,
+                mode: "pretty",
                 title: deriveTitle(text),
                 updatedAt: Date.now(),
               }
@@ -175,17 +188,23 @@ export const useTabsStore = create<TabsState>((set, get) => ({
     if (!activeTabId) return
     const activeTab = tabs.find((t) => t.id === activeTabId)
     if (!activeTab || !activeTab.input.trim()) return
-    const formatted = formatInput(activeTab.input)
+    const normalized = unescapeInput(activeTab.input)
+    const formatted = formatInput(normalized)
     set({
       tabs: tabs.map((t) =>
         t.id === activeTabId
           ? {
               ...t,
+              input: normalized,
+              title: deriveTitle(normalized),
               output: formatted.output,
               lang: formatted.lang,
               error: formatted.error,
+              errorLine: formatted.errorLine ?? null,
+              errorCol: formatted.errorCol ?? null,
               nodes: formatted.nodes,
               depth: formatted.depth,
+              mode: "pretty",
               updatedAt: Date.now(),
             }
           : t
@@ -206,11 +225,29 @@ export const useTabsStore = create<TabsState>((set, get) => ({
               ...t,
               output: result.error ? t.output : result.output,
               error: result.error ?? null,
+              // 压缩失败时保持原 output 与 mode，避免按钮状态与内容错位
+              mode: result.error ? t.mode : "min",
               updatedAt: Date.now(),
             }
           : t
       ),
     })
+  },
+
+  convertActive: () => {
+    const { activeTabId, tabs } = get()
+    const activeTab = tabs.find((t) => t.id === activeTabId)
+    if (!activeTab || !activeTab.input.trim()) return
+    if (activeTab.lang === "unknown" || activeTab.error) return
+
+    const result = convert(activeTab.input, activeTab.lang, INDENT)
+    if (result.error || !result.output.trim()) {
+      // 转换失败：在当前标签上显示错误条
+      get().updateActive({ error: result.error ?? "转换失败" })
+      return
+    }
+    // 转换结果作为新标签的输入（目标语言自动识别 + 美化），复用 newTab 的去重 / 填充 / 上限逻辑
+    get().newTab({ code: "convert", type: "convert", payload: result.output })
   },
 }))
 

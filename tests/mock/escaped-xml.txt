@@ -1,0 +1,1 @@
+<config env=\"production\" debug=\"false\"><database host=\"127.0.0.1\" port=\"5432\"><name>app_db</name></database><features><feature enabled=\"true\">auto-unescape</feature></features></config>

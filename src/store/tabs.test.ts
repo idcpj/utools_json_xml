@@ -109,6 +109,50 @@ describe("tabs store — closeTab", () => {
   })
 })
 
+describe("tabs store — 美化/压缩切换为一个按钮", () => {
+  it("进入时 mode 默认为 pretty（显示压缩按钮）", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore.getState().newTab({ code: "format", type: "over", payload: '{"a":1}' })
+    expect(useTabsStore.getState().tabs[0].mode).toBe("pretty")
+  })
+
+  it("点击压缩：输出变单行且 mode 变为 min（按钮显示美化）", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore.getState().newTab({ code: "format", type: "over", payload: '{"a":1,"b":2}' })
+
+    useTabsStore.getState().minifyActive()
+
+    const tab = useTabsStore.getState().tabs[0]
+    expect(tab.mode).toBe("min")
+    expect(tab.output).toBe('{"a":1,"b":2}')
+  })
+
+  it("压缩后再点美化：输出恢复 4 空格缩进且 mode 回到 pretty", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore.getState().newTab({ code: "format", type: "over", payload: '{"a":1}' })
+    useTabsStore.getState().minifyActive()
+    expect(useTabsStore.getState().tabs[0].mode).toBe("min")
+
+    useTabsStore.getState().forceFormat()
+
+    const tab = useTabsStore.getState().tabs[0]
+    expect(tab.mode).toBe("pretty")
+    expect(tab.output).toBe('{\n    "a": 1\n}')
+  })
+
+  it("互转生成的新标签默认是 pretty 态", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore.getState().newTab({ code: "format", type: "over", payload: '{"a":1}' })
+    useTabsStore.getState().convertActive()
+
+    const active = useTabsStore.getState().tabs.find(
+      (t) => t.id === useTabsStore.getState().activeTabId
+    )!
+    expect(active.lang).toBe("xml")
+    expect(active.mode).toBe("pretty")
+  })
+})
+
 describe("tabs store — updateActive", () => {
   it("直接更新活动标签的输出/错误等字段", async () => {
     const { useTabsStore } = await freshStore()
@@ -159,5 +203,43 @@ describe("tabs store — 语法错误时的面板提醒", () => {
     const fixed = tabs.find((t) => t.input === '{"ok": true}')!
     expect(fixed.error).toBeNull()
     expect(fixed.output).toBe('{\n    "ok": true\n}')
+  })
+})
+
+describe("tabs store — 自动去转义", () => {
+  it("粘贴带引号的转义 JSON 时自动去转义并格式化", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore
+      .getState()
+      .newTab({ code: "paste", type: "paste", payload: '"{\\"name\\":\\"alice\\",\\"id\\":1}"' })
+
+    const tab = useTabsStore.getState().tabs[0]
+    expect(tab.lang).toBe("json")
+    expect(tab.error).toBeNull()
+    expect(tab.title).toBe("name")
+    expect(tab.output).toBe('{\n    "name": "alice",\n    "id": 1\n}')
+  })
+
+  it("粘贴无外层引号的转义 JSON 时自动去转义并格式化", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore
+      .getState()
+      .newTab({ code: "paste", type: "paste", payload: '{\\"ok\\":true,\\"items\\":[1,2]}' })
+
+    const tab = useTabsStore.getState().tabs[0]
+    expect(tab.lang).toBe("json")
+    expect(tab.error).toBeNull()
+    expect(tab.output).toBe('{\n    "ok": true,\n    "items": [\n        1,\n        2\n    ]\n}')
+  })
+
+  it("相同内容的转义版本与非转义版本自动去重到同一标签", async () => {
+    const { useTabsStore } = await freshStore()
+    useTabsStore.getState().newTab({ code: "paste", type: "paste", payload: '{"a":1}' })
+    const firstId = useTabsStore.getState().activeTabId!
+    useTabsStore.getState().newTab({ code: "paste", type: "paste", payload: '<root/>' })
+
+    useTabsStore.getState().newTab({ code: "paste", type: "paste", payload: '{\\"a\\":1}' })
+    expect(useTabsStore.getState().tabs.length).toBe(2)
+    expect(useTabsStore.getState().activeTabId).toBe(firstId)
   })
 })

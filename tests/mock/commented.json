@@ -1,0 +1,14 @@
+// 应用配置文件（支持单行与多行注释）
+{
+  "name": "utools-json-xml", // 行尾注释
+  /* 
+   * 多行块级注释：
+   * 字符串内的 // 与 /* 不应被误删
+   */
+  "homepage": "https://example.com/docs//guide",
+  "note": "keep /* literal */ and \"// quoted\"",
+  "features": [
+    "format", // 格式化
+    "minify" /* 压缩 */
+  ]
+}

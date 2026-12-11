@@ -1,0 +1,1 @@
+{\"service\":\"order-api\",\"status\":200,\"traceId\":\"abc-123-xyz\",\"payload\":{\"orderId\":9527,\"items\":[{\"sku\":\"KB-01\",\"qty\":2,\"note\":\"line1\\nline2\"}],\"paid\":true}}

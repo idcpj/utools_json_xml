@@ -93,6 +93,16 @@ export function CodePane({ query, hitIndex }: Props) {
 
   const htmlLines = useMemo(() => splitHtmlByLines(html), [html])
 
+  const errorLineIdx = activeTab?.error && activeTab.errorLine ? activeTab.errorLine - 1 : -1
+  const errorColIdx = activeTab?.error && activeTab.errorCol ? activeTab.errorCol - 1 : -1
+
+  useEffect(() => {
+    if (errorLineIdx < 0) return
+    requestAnimationFrame(() => {
+      scrollRef.current?.querySelector(".error-line")?.scrollIntoView({ block: "center" })
+    })
+  }, [activeTabId, errorLineIdx])
+
   // 当前命中若在折叠块内则自动展开，并滚动到可视区域
   useEffect(() => {
     if (!query || marks.length === 0) return
@@ -158,9 +168,15 @@ export function CodePane({ query, hitIndex }: Props) {
           {visibleLines.map((i) => {
             const canFold = foldRanges.has(i)
             const isFolded = foldedLines.has(i)
+            const isErrorLine = i === errorLineIdx
             return (
-              <div key={i} className="flex items-center justify-end gap-1 h-6">
-                <span className="text-[11px] text-ink-3 font-mono leading-6 tabular-nums">
+              <div
+                key={i}
+                className={`flex items-center justify-end gap-1 h-6 ${isErrorLine ? "bg-danger-soft/90 -mx-3 px-3" : ""}`}
+              >
+                <span
+                  className={`text-[11px] font-mono leading-6 tabular-nums ${isErrorLine ? "text-danger font-semibold" : "text-ink-3"}`}
+                >
                   {i + 1}
                 </span>
                 {canFold ? (
@@ -187,10 +203,21 @@ export function CodePane({ query, hitIndex }: Props) {
             const levels = Math.floor(spaces / 4)
             const isFolded = foldedLines.has(i)
             const foldInfo = foldRanges.get(i)
-            const lineHtml = htmlLines[i] ?? ""
+            const isErrorLine = i === errorLineIdx
+            let lineHtml = htmlLines[i] ?? ""
+            if (isErrorLine && !canHighlight && errorColIdx >= 0) {
+              const safeCol = Math.min(errorColIdx, lineText.length)
+              const before = escapeHtml(lineText.slice(0, safeCol))
+              const target = escapeHtml(lineText[safeCol] ?? " ")
+              const after = escapeHtml(lineText.slice(safeCol + 1))
+              lineHtml = `${before}<span class="bg-danger/20 border-b-2 border-danger text-danger font-semibold">${target}</span>${after}`
+            }
 
             return (
-              <div key={i} className="relative h-6 whitespace-pre">
+              <div
+                key={i}
+                className={`relative h-6 whitespace-pre ${isErrorLine ? "error-line bg-danger-soft/75 -ml-4 pl-4 -mr-5 pr-5" : ""}`}
+              >
                 {levels > 0 &&
                   Array.from({ length: levels }, (_, k) => (
                     <span
